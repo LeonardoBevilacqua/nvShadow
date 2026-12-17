@@ -159,35 +159,24 @@ local java_gradle_adapter = {
 	-- cleanTest forces the test task to actually run instead of being skipped as
 	-- UP-TO-DATE, which is what opens the --debug-jvm port (5005) on every run and
 	-- ensures the test logging below always fires. --init-script enables that logging.
-	base_cmd = './gradlew cleanTest test :api:test --init-script "' .. gradle_init_script .. '"',
+	base_cmd = ('./gradlew cleanTest test :api:test --init-script "%s"'):format(gradle_init_script),
 	file_cmd = function(self)
 		local filename = get_class_name()
 		if filename == "" then
 			return ""
 		end
 
-		return join({ self.base_cmd, "--tests " .. filename })
+		return ("%s --tests %s"):format(self.base_cmd, filename)
 	end,
 	coverage_cmd = function(self, command)
-		local cmd = ""
-		if command == "QuickTestAll" then
-			cmd = self.base_cmd
-		else
-			cmd = self:file_cmd()
-		end
-
+		local cmd = command == "QuickTestAll" and self.base_cmd or self:file_cmd()
 		return cmd
 	end,
 	debug_cmd = function(self, command)
 		local debug_arg = "--debug-jvm"
-		local cmd = ""
-		if command == "QuickTestAll" then
-			cmd = join({ self.base_cmd, debug_arg })
-		else
-			cmd = join({ self:file_cmd(), debug_arg })
-		end
+		local cmd = command == "QuickTestAll" and self.base_cmd or self:file_cmd()
 
-		return cmd
+		return ("%s %s"):format(cmd, debug_arg)
 	end,
 }
 
