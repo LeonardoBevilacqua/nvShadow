@@ -101,15 +101,12 @@ local dotnet_adapter = {
 			return ""
 		end
 
-		return join({ self.base_cmd, "--filter " .. filename })
+		return ("%s --filter %s"):format(self.base_cmd, filename)
 	end,
 	coverage_cmd = function(self, command)
-		local coverage_arg = '--collect:"XPlat Code Coverage;Format=lcov"'
-		if command == "QuickTestAll" then
-			return join({ self.base_cmd, coverage_arg })
-		end
+		local cmd = command == "QuickTestAll" and self.base_cmd or self:file_cmd()
 
-		return join({ self:file_cmd(), coverage_arg })
+		return ("%s %s"):format(cmd, '--collect:"XPlat Code Coverage;Format=lcov"')
 	end,
 }
 ---@type TestAdapter
