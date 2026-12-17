@@ -62,13 +62,16 @@ local function get_class_name()
 	return get_first_class_name()
 end
 
+local function get_filename()
+	return vim.fn.expand("%"):gsub("\\", "/")
+end
+
 ---@type TestAdapter
 local jest_adapter = {
 	enabled = file_exists(vim.fn.getcwd() .. "/package.json"),
 	base_cmd = "npm run test",
 	file_cmd = function(self)
-		local file_path = vim.fn.expand("%"):gsub("\\", "/")
-		return join({ self.base_cmd, "-- " .. file_path })
+		return ("%s -- %s"):format(self.base_cmd, get_filename())
 	end,
 	coverage_cmd = function(_, command)
 		local cmd = "npm run test:coverage"
@@ -76,17 +79,16 @@ local jest_adapter = {
 			return cmd
 		end
 
-		local file_arg = "-- " .. vim.fn.expand("%"):gsub("\\", "/")
-		return cmd .. (" %s %s"):format(file_arg, "--collectCoverageFrom=" .. vim.fn.expand("%:p:h"))
+		local directory_arg = "--collectCoverageFrom=" .. vim.fn.expand("%:p:h")
+		return ("%s -- %s %s"):format(cmd, get_filename(), directory_arg)
 	end,
-	debug_cmd = function(_, command)
-		local cmd = 'npm run test --node-options="--inspect-brk"'
+	debug_cmd = function(self, command)
+		local cmd = ('%s --node-options="--inspect-brk"'):format(self.base_cmd)
 		if command == "QuickTestAll" then
 			return cmd
 		end
 
-		local file_arg = "-- " .. vim.fn.expand("%"):gsub("\\", "/")
-		return join({ cmd, file_arg })
+		return ("%s -- %s"):format(cmd, get_filename())
 	end,
 }
 ---@type TestAdapter
