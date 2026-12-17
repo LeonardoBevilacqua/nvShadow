@@ -119,29 +119,17 @@ local java_mvn_adapter = {
 			return ""
 		end
 
-		return join({ self.base_cmd, "-Dtest=" .. filename })
+		return ("%s -Dtest=%s"):format(self.base_cmd, filename)
 	end,
 	coverage_cmd = function(self, command)
-		local coverage_arg_to_remove = "-Djacoco.skip=true"
-		local cmd = ""
-		if command == "QuickTestAll" then
-			cmd = self.base_cmd:gsub(coverage_arg_to_remove, "")
-		else
-			cmd = self:file_cmd():gsub(coverage_arg_to_remove, "")
-		end
+		local cmd = command == "QuickTestAll" and self.base_cmd or self:file_cmd()
 
-		return cmd
+		return (cmd:gsub(" ?%-Djacoco%.skip=true", ""))
 	end,
 	debug_cmd = function(self, command)
-		local debug_arg = "-Dmaven.surefire.debug"
-		local cmd = ""
-		if command == "QuickTestAll" then
-			cmd = join({ self.base_cmd, debug_arg })
-		else
-			cmd = join({ self:file_cmd(), debug_arg })
-		end
+		local cmd = command == "QuickTestAll" and self.base_cmd or self:file_cmd()
 
-		return cmd
+		return ("%s %s"):format(cmd, "-Dmaven.surefire.debug")
 	end,
 }
 -- Gradle only writes results to build/reports/tests/test/index.html by default.
